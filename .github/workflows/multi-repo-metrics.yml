@@ -38,12 +38,12 @@ jobs:
         with:
           repository: ${{ matrix.repository }}
           ref: ${{ matrix.ref }}
-          path: target # 插件副本需落工作区（本地 uses），目标仓检出到子目录
-      - name: checkout-plugin
+          # path 不写 → 落工作区根 ./（与 README 方式二一致）
+      - name: checkout-plugin # 插件私有仓不能跨仓远程 uses，按样例仓约定检出到工作区固定路径
         run: git clone --depth 1 https://gitcode.com/openlibing/code-metrics-action.git .plugin
       - name: code-metrics-scan
         uses: ./.plugin
         with:
-          path: target
-          repository: ${{ matrix.repository }}
-          ref: ${{ matrix.ref }}
+          # 排除插件副本目录，仅统计目标仓代码（与 openlibing-metrics-test 样例仓约定一致）
+          exclude-dirs: ".plugin"
+          ref: ${{ matrix.ref }} # ref 只支持分支名；tag/commitId 会告警并跳过上报
