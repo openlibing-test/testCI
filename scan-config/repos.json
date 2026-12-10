@@ -11,6 +11,10 @@
     {
       "repository": "madler/zlib",
       "ref": "04f42ceca40f73e2978b50e93806c2a18c1281fc"
+    },
+    {
+      "repository": "openlibing-test/openlibing-metrics-test",
+      "ref": "main"
     }
   ]
 }
