@@ -1,4 +1,6 @@
 {
   "repos": [
-    { "repository": "DaveGamble/cJSON", "ref": "master" }
-  }
+    { "repository": "DaveGamble/cJSON", "ref": "master" },
+    { "ref": "main" }
+  ]
+}
