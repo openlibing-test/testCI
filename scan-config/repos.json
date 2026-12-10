@@ -1,6 +1,12 @@
 {
   "repos": [
-    { "repository": "DaveGamble/cJSON", "ref": "master" },
-    { "ref": "main" }
+    {
+      "repository": "DaveGamble/cJSON",
+      "ref": "master"
+    },
+    {
+      "repository": "openlibing-test/openlibing-metrics-test",
+      "ref": "main"
+    }
   ]
 }

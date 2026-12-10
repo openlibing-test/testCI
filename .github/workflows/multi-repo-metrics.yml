@@ -47,3 +47,11 @@ jobs:
           # 排除插件副本目录，仅统计目标仓代码（与 openlibing-metrics-test 样例仓约定一致）
           exclude-dirs: ".plugin"
           ref: ${{ matrix.ref }} # ref 只支持分支名；tag/commitId 会告警并跳过上报
+      - name: show-step-summary # GITHUB_STEP_SUMMARY 每个 step 独立，落盘文件可取证
+        if: always()
+        run: |
+          for f in "$RUNNER_TEMP"/_runner_file_commands/step_summary_*; do
+            [ -e "$f" ] || continue
+            echo "===== $(basename "$f") ====="
+            cat "$f"
+          done
