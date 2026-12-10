@@ -1,0 +1,47 @@
+name: multi-repo-metrics-scan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # OIDC 免密认证必需
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.parse.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4 # 检出 CI 仓，读 scan-config/repos.json
+      - name: parse-repos
+        id: parse
+        run: |
+          MATRIX=$(node -e "const r=require('./scan-config/repos.json').repos; if(!Array.isArray(r)||!r.length||r.length>256) throw new Error('repos.json 需 1-256 条'); for(const x of r){ if(!/^[\w.-]+\/[\w.-]+$/.test(x.repository||'')||!/^[\w][\w.\/-]*$/.test(x.ref||'')||x.ref.includes('..')) throw new Error('repository/ref 非法: '+JSON.stringify(x)); } process.stdout.write(JSON.stringify(r.map(x=>({repo_name:x.repository.split('/').pop(),repository:x.repository,ref:x.ref}))))")
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+      - name: show-matrix
+        run: echo "${{ steps.parse.outputs.matrix }}" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const m=JSON.parse(s.trim());console.log('matrix items =',m.length,JSON.stringify(m,null,2))})"
+
+  metrics-scan:
+    needs: setup
+    runs-on: ubuntu-latest
+    name: scan-${{ matrix.repo_name }} # GitHub 支持 name 表达式，job 显示仓名
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - name: checkout-target
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.ref }}
+          path: target # 插件副本需落工作区（本地 uses），目标仓检出到子目录
+      - name: checkout-plugin
+        run: git clone --depth 1 https://gitcode.com/openlibing/code-metrics-action.git .plugin
+      - name: code-metrics-scan
+        uses: ./.plugin
+        with:
+          path: target
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.ref }}
